@@ -7,21 +7,39 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_openai import ChatOpenAI
 
 
+from pathlib import Path
+
+
 load_dotenv()
 
 
-def load_config(config_path: str = "config.json") -> dict:
-    """
-    Load configuration from the config.json file.
+# def load_config(config_path: str = "config.json") -> dict:
+#     """
+#     Load configuration from the config.json file.
 
-    Args:
-        config_path (str): Path to the configuration file.
+#     Args:
+#         config_path (str): Path to the configuration file.
 
-    Returns:
-        dict: Configuration dictionary.
-    """
+#     Returns:
+#         dict: Configuration dictionary.
+#     """
+#     with open(config_path, "r") as file:
+#         return json.load(file)
+
+
+
+
+# New code
+def load_config(config_path: str = None) -> dict:
+    if config_path is None:
+        config_path = Path(__file__).resolve().parent / "config.json"
+
     with open(config_path, "r") as file:
         return json.load(file)
+
+
+
+
 
 
 def get_llm():
