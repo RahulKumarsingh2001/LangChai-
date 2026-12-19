@@ -35,12 +35,12 @@ def main() -> None:
 
     prompt_template = PromptTemplate(
         template="""
-You are an expert {profession}.
-
-Explain the concept of {topic} in simple terms.
-
-Keep the explanation under {word_limit} words.
-""",
+            You are an expert {profession}.
+            
+            Explain the concept of {topic} in simple terms.
+            
+            Keep the explanation under {word_limit} words.
+        """,
         input_variables=["profession", "topic", "word_limit"],
     )
 
