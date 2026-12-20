@@ -236,4 +236,4 @@ Ideas for later versions (not included in v1):
 
 ## License
 
-Educational project — use and modify freely for learning and tutorials.
+Educational project
