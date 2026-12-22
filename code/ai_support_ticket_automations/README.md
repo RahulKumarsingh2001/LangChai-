@@ -1,239 +1,198 @@
-
 # AI Support Ticket Automation
 
-A beginner-friendly LangChain project that processes customer support tickets through a clear multi-stage workflow.
+A small, educational Python application that uses LangChain and an OpenAI chat model to analyze customer-support tickets, recommend a next step, and draft a customer-facing reply. It reads tickets from a JSON file and writes structured results to another JSON file.
 
-This is an **educational** application for learning LangChain fundamentals — not a production support system.
+> **Project status:** This is a local learning/demo project, not a production support platform. It does not connect to a help-desk system, send replies, issue refunds, or perform other real-world support actions.
 
----
+## What it does
 
-## 1. Project Overview
+For each ticket, the workflow:
 
-The app reads support tickets from a JSON file and runs each ticket through:
+1. **Triages** the request into a category, priority, and language.
+2. **Routes** it to a category-specific analysis chain.
+3. **Extracts** relevant case details into a typed structure.
+4. **Recommends** a resolution type, next action, and whether a human is needed.
+5. **Drafts** a concise response that is intended to follow the resolution decision.
+6. **Saves** successful results as JSON.
 
-1. **Triage** — classify category, priority, and language
-2. **Routing** — send the ticket to a specialized analysis chain
-3. **Case Analysis** — extract category-specific details
-4. **Resolution** — decide what should happen next
-5. **Response** — write a customer-facing reply
-6. **Final Output** — save a structured JSON result
+The supported ticket categories are `billing`, `technical`, `account`, `cancellation_refund`, `order_delivery`, and `general`. Priorities are `low`, `medium`, `high`, and `critical`. Resolution types are `self_service`, `resolve`, `escalate`, and `request_information`.
 
----
+## Highlights
 
-## 2. Workflow
+- Multi-stage workflow composed from LangChain runnables.
+- Category-based routing with a fallback to general case analysis.
+- Pydantic schemas for triage, case analysis, resolution decisions, and final results.
+- Prompt templates stored as separate text files for easier iteration.
+- Per-ticket error handling: a failed ticket is reported and the run continues with the remaining tickets.
+- Configurable OpenAI model name through an environment variable.
 
-```text
-Support Ticket
-      │
-      ▼
-1. Ticket Triage
-      │
-      ▼
-2. Routing (RunnableBranch)
-      │
-      ├── Billing Chain
-      ├── Technical Chain
-      ├── Account Chain
-      ├── Cancellation/Refund Chain
-      ├── Order/Delivery Chain
-      └── General Chain
-      │
-      ▼
-3. Case Analysis
-      │
-      ▼
-4. Resolution Decision
-      │
-      ▼
-5. Response Generation
-      │
-      ▼
-6. Final Structured Output
-```
-
-Each stage has one job. For example, the response generator does **not** invent a new business decision — it follows the resolution from Stage 4.
-
----
-
-## 3. LangChain Concepts Demonstrated
-
-| **Concept** | **Where Used** |
-|---|---|
-| LLM | All LLM chains via `ChatOpenAI` |
-| Prompt Templates | Prompt files loaded into `ChatPromptTemplate` |
-| Structured Output | Triage, case analysis, and resolution schemas |
-| Routing | Category-based selection with `RunnableBranch` |
-| Chains | Individual processing stages (`prompt \| llm`) |
-| Runnables | Workflow composition and routing |
-| Pydantic | Structured schemas in `src/schemas.py` |
-
----
-
-## 4. Project Structure
+## Workflow
 
 ```text
-support-ticket-automation/
-├── .env.example          # Example environment variables
-├── .gitignore
-├── README.md
-├── requirements.txt
-├── app.py                # Main entry point
-├── data/
-│   ├── support_tickets.json
-│   └── output/           # Generated results go here
-├── prompts/
-│   ├── classification_prompt.txt
-│   ├── case_analysis_prompt.txt
-│   ├── resolution_prompt.txt
-│   └── response_prompt.txt
-└── src/
-    ├── llm.py            # Create the OpenAI chat model
-    ├── schemas.py        # Pydantic models
-    ├── chains.py         # Triage, routing, analysis, resolution, response
-    └── workflow.py       # Connects the stages together
+JSON ticket
+    ↓
+Triage: category, priority, language
+    ↓
+Category router
+    ↓
+Specialized case analysis
+    ↓
+Resolution recommendation
+    ↓
+Customer reply draft
+    ↓
+Structured JSON result
 ```
 
----
+The response-writing stage receives the earlier resolution recommendation. The application is designed to keep the decision and the customer-facing wording as separate steps; generated output still needs human review.
 
-## 5. Setup
+## Tech stack
+
+- Python 3.10 or later
+- LangChain and LangChain Core
+- `langchain-openai` (`ChatOpenAI`)
+- Pydantic
+- `python-dotenv`
+- JSON files for sample input and generated output
+
+## Getting started
+
+### Prerequisites
+
+- Python 3.10+
+- An OpenAI API key with access to the model you configure
+
+### 1. Create and activate a virtual environment
+
+From the project root:
 
 ```bash
-git clone <your-repo-url>
-cd ai_support_ticket_automations
-python -m venv venv
+python -m venv .venv
 ```
 
-Activate the virtual environment:
+**macOS / Linux**
 
-**Windows (PowerShell):**
+```bash
+source .venv/bin/activate
+```
+
+**Windows PowerShell**
 
 ```powershell
-.\venv\Scripts\Activate.ps1
+.venv\Scripts\Activate.ps1
 ```
 
-**macOS / Linux:**
+### 2. Install dependencies
 
 ```bash
-source venv/bin/activate
+python -m pip install -r requirements.txt
 ```
 
-Install dependencies:
+### 3. Configure the model
 
-```bash
-pip install -r requirements.txt
-```
-
-Create your environment file:
-
-1. Copy `.env.example` to `.env`
-2. Add your OpenAI API key:
+Copy `.env.example` to `.env`, then replace the example value with your own API key:
 
 ```env
-OPENAI_API_KEY=************************
+OPENAI_API_KEY=your_openai_api_key
 OPENAI_MODEL=gpt-4o-mini
 ```
 
----
+Keep `.env` private and do not commit real API keys. The application defaults to `gpt-4o-mini` if `OPENAI_MODEL` is not set. Model availability and API usage are subject to your OpenAI account; API calls may incur charges.
 
-## 6. Run
-
-From the project root:
+### 4. Run the application
 
 ```bash
 python app.py
 ```
 
-The app will:
-
-- load tickets from `data/support_tickets.json`
-- process each ticket through the workflow
-- print progress in the terminal
-- save results to `data/output/support_ticket_results.json`
-
----
-
-## 7. Example Output
-
-Terminal:
+The application reads `data/support_tickets.json`, prints progress in the terminal, and writes successful results to:
 
 ```text
-========================================
-AI SUPPORT TICKET AUTOMATION
-========================================
-
-Processing ticket: TKT-1001
-Category: billing
-Priority: high
-Routing to: Billing Chain
-Resolution: escalate
-Human Required: Yes
-
-Processing ticket: TKT-1002
-Category: technical
-Priority: medium
-Routing to: Technical Chain
-Resolution: self_service
-Human Required: No
-
-========================================
-Processing complete!
-Results saved to:
 data/output/support_ticket_results.json
-========================================
 ```
 
-Example JSON result (simplified):
+The output file is rewritten each time the application runs. Save a copy first if you need to keep results from an earlier run.
+
+## Input format
+
+`data/support_tickets.json` must contain a non-empty JSON array. Each ticket should include `ticket_id`, `customer_name`, and `ticket`:
 
 ```json
-{
-  "ticket_id": "TKT-1001",
-  "customer_name": "Rahul Sharma",
-  "category": "billing",
-  "priority": "high",
-  "language": "English",
-  "resolution_type": "escalate",
-  "recommended_action": "Send the case to billing for duplicate-charge verification.",
-  "requires_human": true,
-  "response": "Hi Rahul, thanks for reaching out..."
-}
+[
+  {
+    "ticket_id": "TKT-1001",
+    "customer_name": "Alex Morgan",
+    "ticket": "I was charged twice for my subscription."
+  }
+]
 ```
 
----
+The repository includes 10 sample tickets covering billing, technical, account, cancellation/refund, order/delivery, and general requests. Replace or extend these examples to experiment with the workflow.
 
-## 8. How to Explore the Code (for students)
+## Output format
 
-A good learning path:
+Each successfully processed ticket is saved with these fields:
 
-1. Read `data/support_tickets.json` — the input
-2. Read `src/schemas.py` — what structured data looks like
-3. Read the prompt files in `prompts/` — what we ask the LLM
-4. Read `src/chains.py` — how prompts + LLMs become chains
-5. Read `src/workflow.py` — how stages connect
-6. Run `app.py` and inspect `data/output/support_ticket_results.json`
+| Field | Description |
+|---|---|
+| `ticket_id` | Ticket identifier from the input |
+| `customer_name` | Customer name from the input |
+| `category` | Predicted ticket category |
+| `priority` | Predicted urgency level |
+| `language` | Detected ticket language |
+| `case_summary` | JSON-encoded, category-specific analysis |
+| `resolution_type` | Suggested resolution path |
+| `recommended_action` | Suggested next action |
+| `requires_human` | Whether the model recommends human handling |
+| `resolution_reason` | Explanation for the recommendation |
+| `response` | Draft customer-facing reply |
 
-Suggested experiments:
+LLM results can be incomplete or incorrect. A generated response may state an action as though it has already happened, even though this application does not carry out that action. Review every recommendation and reply before using it.
 
-- Change a prompt and re-run
-- Add a new sample ticket
-- Adjust allowed priorities or resolution types in `schemas.py`
+## Project structure
 
----
+```text
+ai_support_ticket_automations/
+├── app.py                              # Command-line entry point and file I/O
+├── requirements.txt                    # Python dependencies
+├── .env.example                        # Environment variable template
+├── data/
+│   ├── support_tickets.json             # Sample input tickets
+│   └── output/
+│       └── support_ticket_results.json  # Example/generated results
+├── prompts/
+│   ├── classification_prompt.txt        # Triage instructions
+│   ├── case_analysis_prompt.txt         # Shared case-analysis instructions
+│   ├── resolution_prompt.txt            # Resolution recommendation instructions
+│   └── response_prompt.txt              # Reply-writing instructions
+└── src/
+    ├── llm.py                           # OpenAI chat model setup
+    ├── schemas.py                       # Pydantic output models
+    ├── chains.py                        # Prompt chains and category router
+    └── workflow.py                      # End-to-end ticket processing
+```
 
-## 9. Future Improvements
+## Learning path
 
-Ideas for later versions (not included in v1):
+A useful order for exploring the code is:
 
-- RAG over a help-center knowledge base
-- Tool calling for order lookup or refund status
-- Database storage for tickets and results
-- Streamlit UI for demos
-- Human-in-the-loop review before sending replies
-- Ticket history / conversation context
-- Evaluation and quality scoring
-- Monitoring and logging dashboards
+1. `data/support_tickets.json` — review the input shape.
+2. `src/schemas.py` — see the structured outputs expected at each stage.
+3. The files in `prompts/` — understand the instructions given to the model.
+4. `src/chains.py` — see how prompts, structured outputs, and routing are composed.
+5. `src/workflow.py` — follow a ticket through the stages.
+6. `app.py` and `data/output/support_ticket_results.json` — run the example and inspect the saved output.
 
----
+To add a category, update the category schema, category-specific analysis schema and focus fields, router, and prompts as needed.
+
+## Responsible use and limitations
+
+- Ticket text is sent to OpenAI as part of model requests. Use synthetic or non-sensitive data unless you have reviewed the privacy, security, and data-handling requirements that apply to your use case.
+- Treat classification, analysis, recommendations, and replies as model-generated suggestions—not verified facts or completed actions.
+- Keep a human in the loop before contacting customers, changing accounts, processing refunds, or making other consequential decisions.
+- This project is a sequential local demo. It has no help-desk integration, database, web interface, authentication, automated reply delivery, evaluation suite, or production monitoring.
+- The included sample records and generated results are examples, not evidence of production performance.
 
 ## License
 
-Educational project
+No license file is included in the provided project. Add a license that matches your intended use before distributing or accepting contributions to the repository.
