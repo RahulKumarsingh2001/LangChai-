@@ -1,0 +1,197 @@
+
+# ==========================================
+# 1. ENVIRONMENT VARIABLES & SECRETS
+# ==========================================
+.env
+.env/
+.env.*
+!.env.example
+!.env.template
+
+# API keys, credentials and secrets
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+secrets/
+secret/
+credentials/
+*_credentials.json
+service-account*.json
+serviceAccount*.json
+client_secret*.json
+token.json
+tokens.json
+
+# ==========================================
+# 2. PYTHON VIRTUAL ENVIRONMENTS
+# ==========================================
+env/
+.venv/
+venv/
+ENV/
+virtualenv/
+.python-version.local
+
+# ==========================================
+# 3. PYTHON CACHE & COMPILED FILES
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyd
+*.so
+
+# ==========================================
+# 4. PYTHON PACKAGING & BUILD FILES
+# ==========================================
+build/
+dist/
+.eggs/
+*.egg-info/
+pip-wheel-metadata/
+wheels/
+
+# ==========================================
+# 5. JUPYTER NOTEBOOKS
+# ==========================================
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/
+
+# ==========================================
+# 6. LOGS & TEMPORARY FILES
+# ==========================================
+*.log
+logs/
+*.tmp
+*.temp
+*.swp
+*.swo
+*.bak
+*.orig
+
+# ==========================================
+# 7. DATASETS & GENERATED DATA
+# ==========================================
+data/raw/
+data/processed/
+data/interim/
+datasets/
+uploads/
+downloads/
+artifacts/
+outputs/
+generated/
+*.csv
+*.parquet
+*.sqlite
+*.db
+
+# ==========================================
+# 8. MACHINE LEARNING & AI MODEL FILES
+# ==========================================
+models/
+checkpoints/
+*.pt
+*.pth
+*.ckpt
+*.h5
+*.keras
+*.onnx
+*.safetensors
+*.gguf
+*.bin
+
+# ==========================================
+# 9. VECTOR DATABASE & EMBEDDINGS
+# ==========================================
+chroma_db/
+chroma/
+qdrant_storage/
+vector_db/
+faiss_index/
+*.faiss
+*.index
+
+# ==========================================
+# 10. CLOUD & DEPLOYMENT CREDENTIALS
+# ==========================================
+.aws/
+.azure/
+.gcloud/
+terraform.tfstate
+terraform.tfstate.*
+*.tfvars
+!*.tfvars.example
+kubeconfig
+.kube/
+
+# ==========================================
+# 11. TESTING & CODE QUALITY
+# ==========================================
+.pytest_cache/
+.tox/
+.nox/
+.coverage
+.coverage.*
+htmlcov/
+.mypy_cache/
+.pyright/
+.ruff_cache/
+.hypothesis/
+
+# ==========================================
+# 12. IDE & EDITOR FILES
+# ==========================================
+.vscode/
+.idea/
+*.sublime-workspace
+*.sublime-project
+
+# ==========================================
+# 13. OPERATING SYSTEM FILES
+# ==========================================
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+Desktop.ini
+
+# ==========================================
+# 14. NODE.JS (IF ADDED IN FUTURE)
+# ==========================================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+.npm/
+.next/
+.turbo/
+
+# ==========================================
+# 15. ENVIRONMENT-SPECIFIC CONFIGURATION
+# ==========================================
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# ==========================================
+# 16. APPLICATION RUNTIME FILES
+# ==========================================
+*.pid
+*.seed
+*.pid.lock
+.cache/
+.pycache/
+
+# ==========================================
+# 17. LOCAL DATABASE & BACKUP FILES
+# ==========================================
+*.dump
+*.backup
+*.bak
+*.sql.gz
+*.sqlite3
