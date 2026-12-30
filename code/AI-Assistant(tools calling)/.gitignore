@@ -8,7 +8,6 @@
 !.env.example
 !.env.template
 
-# API keys, credentials and secrets
 *.pem
 *.key
 *.p12
@@ -160,7 +159,7 @@ Thumbs.db
 Desktop.ini
 
 # ==========================================
-# 14. NODE.JS (IF ADDED IN FUTURE)
+# 14. NODE.JS
 # ==========================================
 node_modules/
 npm-debug.log*
@@ -192,6 +191,17 @@ pnpm-debug.log*
 # ==========================================
 *.dump
 *.backup
-*.bak
 *.sql.gz
 *.sqlite3
+
+# ==========================================
+# 18. ALLOW PROJECT DATA FILES
+# ==========================================
+
+# Root data folder
+!data/
+!data/**
+
+# Project01 data folder
+!project01/data/
+!project01/data/**
